@@ -1,4 +1,4 @@
-import { TRANSLATIONS, getCurrentLang, setCurrentLang, t } from './i18n.js';
+import { getCurrentLang, setCurrentLang, t } from './i18n.js';
 import { detectDelimiter, parseCSV } from './csv.js';
 import { initTree, updateTreeCollator, clearCheckedFiles } from './tree.js';
 
@@ -6,9 +6,6 @@ import { initTree, updateTreeCollator, clearCheckedFiles } from './tree.js';
    ÉTAT
    ====================================================== */
 let cards = [];
-let currentIndex = 0;
-let isFlipped = false;
-let isNavigating = false;
 
 /* ======================================================
    ÉLÉMENTS UI
@@ -20,27 +17,32 @@ const appView = $('app-view');
 const csvInput = $('csv-input');
 const uploadFileBtn = $('upload-file-btn');
 const csvFileInput = $('csv-file-input');
-const shuffleOnStartCheckbox = $('shuffle-on-start');
+const keywordCountSelect = $('keyword-count');
 const startBtn = $('start-btn');
 const editBtn = $('edit-btn');
+const drawBtn = $('draw-btn');
 const clearInputBtn = $('clear-input-btn');
-const cardElement = $('card');
-const cardScene = $('card-scene');
-const rectoText = $('recto-text');
-const versoText = $('verso-text');
-const prevBtn = $('prev-btn');
-const nextBtn = $('next-btn');
-const flipBtn = $('flip-btn');
-const shuffleBtn = $('shuffle-btn');
-const projectionBtn = $('projection-btn');
-const counter = $('counter');
-const progressFill = $('progress-fill');
-const progressTrack = $('progress-track');
+const keywordsContainer = $('keywords-container');
+const keywordModal = $('keyword-modal');
+const modalCloseBtn = $('modal-close-btn');
+const modalVersoText = $('modal-verso-text');
 const delimiterSelect = $('delimiter');
 const langSelect = $('lang-select');
 const toast = $('toast');
 const themeToggleBtn = $('theme-toggle');
 const themeIcon = $('theme-icon');
+
+/* ======================================================
+   PARAMÈTRE NOMBRE DE MOTS-CLÉS (3 à 10, défaut 5)
+   ====================================================== */
+const savedCount = parseInt(localStorage.getItem('fc_keyword_count'), 10);
+if (savedCount >= 3 && savedCount <= 10) {
+  keywordCountSelect.value = String(savedCount);
+}
+
+keywordCountSelect.addEventListener('change', (e) => {
+  localStorage.setItem('fc_keyword_count', e.target.value);
+});
 
 function applyLanguage(lang) {
   const activeLang = setCurrentLang(lang);
@@ -68,27 +70,16 @@ function applyLanguage(lang) {
   delimiterSelect.options[3].textContent = t('delimComma');
   delimiterSelect.options[4].textContent = t('delimTab');
   $('lang-label').textContent = t('langLabel');
-  $('shuffle-on-start-label').textContent = t('shuffleOnStart');
+  $('keyword-count-label').textContent = t('keywordCountLabel');
   startBtn.textContent = t('start');
   editBtn.textContent = t('changeList');
   editBtn.title = t('changeListTitle');
-  projectionBtn.textContent = t('projectionBtn');
-  projectionBtn.title = t('projectionBtnTitle');
-  shuffleBtn.textContent = t('shuffleBtn');
-  shuffleBtn.title = t('shuffleBtnTitle');
-  prevBtn.textContent = t('prevBtn');
-  flipBtn.textContent = t('flipBtn');
-  nextBtn.textContent = t('nextBtn');
-  $('kbd-hint').innerHTML = t('kbdHint');
-  $('touch-hint').textContent = t('touchHint');
+  drawBtn.textContent = t('drawBtn');
+  drawBtn.title = t('drawBtnTitle');
+  modalCloseBtn.title = t('closeModalTitle');
+  modalCloseBtn.setAttribute('aria-label', t('closeModalTitle'));
 
   updateTreeCollator(activeLang);
-
-  if (cards.length > 0) {
-    counter.innerText = t('cardCounter', currentIndex + 1, cards.length);
-  } else {
-    counter.innerText = t('cardCounter', 0, 0);
-  }
 }
 
 langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
@@ -127,24 +118,6 @@ function showToast(message) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => toast.classList.remove('show'), 2000);
 }
-
-/* ======================================================
-   MODE TABLEAU / PROJECTION (avec Fullscreen)
-   ====================================================== */
-function toggleProjectionMode() {
-  const active = document.body.classList.toggle('projection-mode');
-  projectionBtn.classList.toggle('active', active);
-  projectionBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  showToast(active ? t('projectionOn') : t('projectionOff'));
-
-  if (active) {
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  } else if (document.fullscreenElement) {
-    document.exitFullscreen?.().catch(() => {});
-  }
-}
-
-projectionBtn.addEventListener('click', toggleProjectionMode);
 
 /* ======================================================
    IMPORT FICHIER (bouton + glisser-déposer)
@@ -193,7 +166,7 @@ initTree(
 );
 
 /* ======================================================
-   CARTES
+   MOTS-CLÉS & MODALE
    ====================================================== */
 clearInputBtn.addEventListener('click', () => {
   if (confirm(t('confirmClear'))) {
@@ -210,13 +183,43 @@ function shuffleArray(array) {
   }
 }
 
-function shuffleCurrentDeck() {
-  if (cards.length <= 1) return;
-  shuffleArray(cards);
-  currentIndex = 0;
-  showCard();
-  showToast(t('shuffledToast'));
+function drawRandomKeywords() {
+  if (cards.length === 0) return;
+
+  const count = Math.min(parseInt(keywordCountSelect.value, 10) || 5, cards.length);
+  const pool = [...cards];
+  shuffleArray(pool);
+  const selected = pool.slice(0, count);
+
+  keywordsContainer.innerHTML = '';
+  for (const card of selected) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'keyword-chip';
+    btn.textContent = card.front;
+    btn.addEventListener('click', () => openModal(card.back));
+    keywordsContainer.appendChild(btn);
+  }
 }
+
+function openModal(verso) {
+  modalVersoText.textContent = verso;
+  modalVersoText.scrollTop = 0;
+  keywordModal.hidden = false;
+  modalCloseBtn.focus();
+}
+
+function closeModal() {
+  keywordModal.hidden = true;
+}
+
+modalCloseBtn.addEventListener('click', closeModal);
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !keywordModal.hidden) {
+    closeModal();
+  }
+});
 
 function startFromText() {
   const text = csvInput.value.trim();
@@ -237,175 +240,20 @@ function startFromText() {
     return alert(t('alertNoValidCards'));
   }
 
-  if (shuffleOnStartCheckbox.checked && cards.length > 1) {
-    shuffleArray(cards);
-  }
-
-  currentIndex = 0;
-  showCard();
+  drawRandomKeywords();
   setupView.style.display = 'none';
   appView.style.display = 'flex';
 }
 
-function resetCardToFrontInstantly() {
-  if (!isFlipped && !cardElement.classList.contains('is-flipped')) return;
-
-  cardElement.style.transition = 'none';
-  cardElement.classList.remove('is-flipped');
-  isFlipped = false;
-  void cardElement.offsetWidth;
-  cardElement.style.removeProperty('transition');
-}
-
-function showCard() {
-  resetCardToFrontInstantly();
-
-  const card = cards[currentIndex];
-  rectoText.innerText = card.front;
-  versoText.innerText = card.back;
-  counter.innerText = t('cardCounter', currentIndex + 1, cards.length);
-
-  const pct = cards.length > 0 ? ((currentIndex + 1) / cards.length) * 100 : 0;
-  progressFill.style.width = pct + '%';
-  progressTrack.setAttribute('aria-valuenow', Math.round(pct));
-
-  prevBtn.disabled = currentIndex === 0;
-  nextBtn.disabled = currentIndex === cards.length - 1;
-}
-
-function toggleFlip() {
-  isFlipped = !isFlipped;
-  cardElement.classList.toggle('is-flipped', isFlipped);
-}
-
-function animateCardChange(direction, updateIndex) {
-  if (isNavigating) return;
-  isNavigating = true;
-  const exitClass = direction === 'left' ? 'is-exiting-left' : 'is-exiting-right';
-  const enterClass = direction === 'left' ? 'is-entering-right' : 'is-entering-left';
-  const animationClasses = [
-    'is-exiting-left', 'is-exiting-right', 'is-entering-left', 'is-entering-right'
-  ];
-
-  const runAnimation = (className, onComplete) => {
-    cardScene.classList.remove(...animationClasses);
-    void cardScene.offsetWidth;
-    let finished = false;
-    let fallbackTimer;
-    const finish = (event) => {
-      if (finished || (event && event.target !== cardScene)) return;
-      finished = true;
-      clearTimeout(fallbackTimer);
-      cardScene.removeEventListener('animationend', finish);
-      cardScene.classList.remove(className);
-      onComplete();
-    };
-    cardScene.addEventListener('animationend', finish);
-    cardScene.classList.add(className);
-    fallbackTimer = setTimeout(() => finish(), 350);
-  };
-
-  runAnimation(exitClass, () => {
-    updateIndex();
-    showCard();
-    runAnimation(enterClass, () => { isNavigating = false; });
-  });
-}
-
-function nextCard() {
-  if (currentIndex < cards.length - 1) {
-    animateCardChange('left', () => { currentIndex++; });
-  }
-}
-
-function prevCard() {
-  if (currentIndex > 0) {
-    animateCardChange('right', () => { currentIndex--; });
-  }
-}
-
 startBtn.addEventListener('click', startFromText);
-shuffleBtn.addEventListener('click', shuffleCurrentDeck);
+
+drawBtn.addEventListener('click', () => {
+  drawRandomKeywords();
+  showToast(t('drawnToast'));
+});
 
 editBtn.addEventListener('click', () => {
+  closeModal();
   appView.style.display = 'none';
   setupView.style.display = 'flex';
-});
-
-flipBtn.addEventListener('click', toggleFlip);
-nextBtn.addEventListener('click', nextCard);
-prevBtn.addEventListener('click', prevCard);
-
-/* ======================================================
-   GESTES TACTILES (swipe)
-   ====================================================== */
-const SWIPE_MIN = 40;
-const TAP_MAX = 10;
-let touchStart = null;
-let swipeHandled = false;
-
-cardScene.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1) { touchStart = null; return; }
-  const t = e.touches[0];
-  touchStart = { x: t.clientX, y: t.clientY, time: Date.now() };
-}, { passive: true });
-
-cardScene.addEventListener('touchmove', (e) => {
-  if (!touchStart) return;
-  const t = e.touches[0];
-  const dx = Math.abs(t.clientX - touchStart.x);
-  const dy = Math.abs(t.clientY - touchStart.y);
-  if (dy > dx && dy > 15 && e.cancelable) e.preventDefault();
-}, { passive: false });
-
-cardScene.addEventListener('touchend', (e) => {
-  if (!touchStart) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStart.x;
-  const dy = t.clientY - touchStart.y;
-  const absX = Math.abs(dx);
-  const absY = Math.abs(dy);
-  touchStart = null;
-
-  if (absX < TAP_MAX && absY < TAP_MAX) {
-    swipeHandled = true;
-    toggleFlip();
-    return;
-  }
-
-  if (Math.max(absX, absY) < SWIPE_MIN) return;
-
-  swipeHandled = true;
-  if (absX > absY) {
-    dx < 0 ? nextCard() : prevCard();
-  } else {
-    toggleFlip();
-  }
-}, { passive: true });
-
-cardScene.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
-
-cardScene.addEventListener('click', () => {
-  if (swipeHandled) { swipeHandled = false; return; }
-  toggleFlip();
-});
-
-/* ======================================================
-   CLAVIER
-   ====================================================== */
-window.addEventListener('keydown', (e) => {
-  const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
-  if (appView.style.display !== 'flex') return;
-
-  if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.code === 'Space') {
-    e.preventDefault();
-    toggleFlip();
-  } else if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    nextCard();
-  } else if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    prevCard();
-  }
 });

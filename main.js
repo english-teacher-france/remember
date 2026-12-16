@@ -17,7 +17,11 @@ const appView = $('app-view');
 const csvInput = $('csv-input');
 const uploadFileBtn = $('upload-file-btn');
 const csvFileInput = $('csv-file-input');
+const settingsBtn = $('settings-btn');
+const settingsModal = $('settings-modal');
+const settingsCloseBtn = $('settings-close-btn');
 const keywordCountSelect = $('keyword-count');
+const swapSidesCheckbox = $('swap-sides');
 const startBtn = $('start-btn');
 const editBtn = $('edit-btn');
 const drawBtn = $('draw-btn');
@@ -33,7 +37,7 @@ const themeToggleBtn = $('theme-toggle');
 const themeIcon = $('theme-icon');
 
 /* ======================================================
-   PARAMÈTRE NOMBRE DE MOTS-CLÉS (3 à 10, défaut 5)
+   PARAMÈTRES (nombre de mots-clés, inversion recto/verso)
    ====================================================== */
 const savedCount = parseInt(localStorage.getItem('fc_keyword_count'), 10);
 if (savedCount >= 3 && savedCount <= 10) {
@@ -42,6 +46,26 @@ if (savedCount >= 3 && savedCount <= 10) {
 
 keywordCountSelect.addEventListener('change', (e) => {
   localStorage.setItem('fc_keyword_count', e.target.value);
+});
+
+swapSidesCheckbox.checked = localStorage.getItem('fc_swap_sides') === 'true';
+swapSidesCheckbox.addEventListener('change', (e) => {
+  localStorage.setItem('fc_swap_sides', e.target.checked ? 'true' : 'false');
+});
+
+function openSettingsModal() {
+  settingsModal.hidden = false;
+  settingsCloseBtn.focus();
+}
+
+function closeSettingsModal() {
+  settingsModal.hidden = true;
+}
+
+settingsBtn.addEventListener('click', openSettingsModal);
+settingsCloseBtn.addEventListener('click', closeSettingsModal);
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) closeSettingsModal();
 });
 
 function applyLanguage(lang) {
@@ -63,6 +87,11 @@ function applyLanguage(lang) {
   $('csv-input-label').textContent = t('csvInputLabel');
   uploadFileBtn.textContent = t('uploadFile');
   csvInput.placeholder = t('csvInputPlaceholder');
+  settingsBtn.title = t('settingsBtnTitle');
+  settingsBtn.setAttribute('aria-label', t('settingsBtnTitle'));
+  $('settings-title').textContent = t('settingsTitle');
+  settingsCloseBtn.title = t('closeModalTitle');
+  settingsCloseBtn.setAttribute('aria-label', t('closeModalTitle'));
   $('delimiter-label').textContent = t('delimiterLabel');
   delimiterSelect.options[0].textContent = t('delimAuto');
   delimiterSelect.options[1].textContent = t('delimSemicolon');
@@ -71,6 +100,7 @@ function applyLanguage(lang) {
   delimiterSelect.options[4].textContent = t('delimTab');
   $('lang-label').textContent = t('langLabel');
   $('keyword-count-label').textContent = t('keywordCountLabel');
+  $('swap-sides-label').textContent = t('swapSidesLabel');
   startBtn.textContent = t('start');
   editBtn.textContent = t('changeList');
   editBtn.title = t('changeListTitle');
@@ -216,8 +246,9 @@ function closeModal() {
 modalCloseBtn.addEventListener('click', closeModal);
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !keywordModal.hidden) {
-    closeModal();
+  if (e.key === 'Escape') {
+    if (!keywordModal.hidden) closeModal();
+    if (!settingsModal.hidden) closeSettingsModal();
   }
 });
 
@@ -227,13 +258,16 @@ function startFromText() {
 
   const delim = detectDelimiter(text, delimiterSelect.value);
   const rows = parseCSV(text, delim);
+  const swap = swapSidesCheckbox.checked;
   cards = [];
 
   for (const parts of rows) {
     if (parts.length < 2) continue;
-    const front = parts[0];
-    const back = parts.slice(1).join(delim === '\t' ? ' ' : delim + ' ').trim();
-    if (front && back) cards.push({ front, back });
+    const col1 = parts[0];
+    const col2 = parts.slice(1).join(delim === '\t' ? ' ' : delim + ' ').trim();
+    if (col1 && col2) {
+      cards.push(swap ? { front: col2, back: col1 } : { front: col1, back: col2 });
+    }
   }
 
   if (cards.length === 0) {

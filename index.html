@@ -54,41 +54,61 @@
     </div>
 
     <div class="controls-row">
-      <div>
-        <label for="delimiter" id="delimiter-label">Delimiter: </label>
-        <select id="delimiter">
-          <option value="auto">Auto-detect</option>
-          <option value=";">Semicolon ( ; )</option>
-          <option value="/">Slash ( / )</option>
-          <option value=",">Comma ( , )</option>
-          <option value="\t">Tab</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="lang-select" id="lang-label">Language: </label>
-        <select id="lang-select">
-          <option value="en">English</option>
-          <option value="fr">Français</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="keyword-count" id="keyword-count-label">Keywords: </label>
-        <select id="keyword-count">
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5" selected>5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-        </select>
-      </div>
+      <button type="button" id="settings-btn" class="secondary settings-gear-btn" title="Settings" aria-label="Settings">⚙️</button>
 
       <div style="margin-left: auto; display: flex; gap: 0.5rem;">
         <button id="start-btn">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-window">
+      <div class="settings-header">
+        <h3 id="settings-title">Settings</h3>
+        <button type="button" id="settings-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-item">
+          <label for="delimiter" id="delimiter-label">Delimiter: </label>
+          <select id="delimiter">
+            <option value="auto">Auto-detect</option>
+            <option value=";">Semicolon ( ; )</option>
+            <option value="/">Slash ( / )</option>
+            <option value=",">Comma ( , )</option>
+            <option value="\t">Tab</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label for="lang-select" id="lang-label">Language: </label>
+          <select id="lang-select">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label for="keyword-count" id="keyword-count-label">Keywords: </label>
+          <select id="keyword-count">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <label class="settings-checkbox-label">
+            <input type="checkbox" id="swap-sides">
+            <span id="swap-sides-label">Swap front and back</span>
+          </label>
+        </div>
       </div>
     </div>
   </div>

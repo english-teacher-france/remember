@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flashcards</title>
+  <title>Remember?</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="main.js"></script>
 </head>
@@ -13,12 +13,12 @@
     <span id="theme-icon">☀️</span>
   </button>
 
-  <div id="toast">Cards shuffled!</div>
+  <div id="toast">New keywords drawn!</div>
 
   <!-- SETUP VIEW -->
   <div id="setup-view">
     <div class="setup-header">
-      <h2>Flashcards</h2>
+      <h2>Remember?</h2>
       <button id="clear-input-btn" class="danger">Clear all</button>
     </div>
 
@@ -73,10 +73,19 @@
         </select>
       </div>
 
-      <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-        <input type="checkbox" id="shuffle-on-start" checked>
-        <span id="shuffle-on-start-label">Shuffle on start</span>
-      </label>
+      <div>
+        <label for="keyword-count" id="keyword-count-label">Keywords: </label>
+        <select id="keyword-count">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
+      </div>
 
       <div style="margin-left: auto; display: flex; gap: 0.5rem;">
         <button id="start-btn">Start</button>
@@ -84,45 +93,23 @@
     </div>
   </div>
 
-  <!-- FLASHCARDS VIEW -->
+  <!-- KEYWORDS VIEW -->
   <div id="app-view">
     <div class="top-bar">
-      <button id="edit-btn" class="secondary" title="Clear and change list">Change list</button>
-      <span class="counter" id="counter" aria-live="polite">Card 0 / 0</span>
+      <button id="edit-btn" class="secondary" title="Back to home and change lists">Change list</button>
       <div class="top-bar-right">
-        <button id="projection-btn" class="secondary" title="Enlarge card for board projection" aria-pressed="false">🖥️ Board</button>
-        <button id="shuffle-btn" class="secondary" title="Shuffle card order">🔀 Shuffle</button>
+        <button id="draw-btn" title="Draw new random keywords">🎲 Draw again</button>
       </div>
     </div>
 
-    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
+    <div id="keywords-container" aria-live="polite"></div>
+  </div>
 
-    <div class="scene" id="card-scene">
-      <div class="card" id="card">
-        <div class="card-face card-front">
-          <div class="card-text" id="recto-text"></div>
-        </div>
-        <div class="card-face card-back">
-          <div class="card-text" id="verso-text"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card-nav">
-      <button id="prev-btn" class="secondary nav-btn">← Previous</button>
-      <button id="flip-btn" class="nav-btn">Flip (Space)</button>
-      <button id="next-btn" class="secondary nav-btn">Next →</button>
-    </div>
-
-    <div class="help-hint">
-      <div class="kbd-hint" id="kbd-hint">
-        Navigation: <kbd>←</kbd> Previous | <kbd>→</kbd> Next | <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd> Flip
-      </div>
-      <div class="touch-hint" id="touch-hint">
-        Swipe ← → to navigate, ↑ ↓ to flip the card
-      </div>
+  <!-- VERSO MODAL -->
+  <div id="keyword-modal" class="modal-overlay" hidden role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <button id="modal-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+      <div id="modal-verso-text" class="modal-verso-text"></div>
     </div>
   </div>
 

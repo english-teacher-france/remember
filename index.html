@@ -44,8 +44,8 @@
       </div>
     </div>
 
-    <div>
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+    <div class="preset-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
         <label for="csv-input" id="csv-input-label" style="margin-bottom: 0;">Or paste your CSV / text list below:</label>
         <button type="button" id="upload-file-btn" class="secondary small">📁 Open file</button>
         <input type="file" id="csv-file-input" accept=".csv,.txt,text/csv,text/plain" hidden>
@@ -67,7 +67,10 @@
     <div class="settings-window">
       <div class="settings-header">
         <h3 id="settings-title">Settings</h3>
-        <button type="button" id="settings-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+        <div class="modal-close-controls">
+          <kbd class="esc-hint">Esc</kbd>
+          <button type="button" id="settings-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+        </div>
       </div>
       <div class="settings-body">
         <div class="setting-item">
@@ -128,7 +131,10 @@
   <!-- VERSO MODAL -->
   <div id="keyword-modal" class="modal-overlay" hidden role="dialog" aria-modal="true">
     <div class="modal-window">
-      <button id="modal-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+      <div class="modal-close-controls">
+        <kbd class="esc-hint">Esc</kbd>
+        <button id="modal-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+      </div>
       <div id="modal-verso-text" class="modal-verso-text"></div>
     </div>
   </div>

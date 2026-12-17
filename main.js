@@ -169,9 +169,15 @@ csvFileInput.addEventListener('change', (e) => {
 
 csvInput.addEventListener('dragover', (e) => {
   e.preventDefault();
+  csvInput.classList.add('drag-over');
+});
+
+csvInput.addEventListener('dragleave', () => {
+  csvInput.classList.remove('drag-over');
 });
 
 csvInput.addEventListener('drop', (e) => {
+  csvInput.classList.remove('drag-over');
   const file = e.dataTransfer?.files?.[0];
   if (file) {
     e.preventDefault();
@@ -222,14 +228,15 @@ function drawRandomKeywords() {
   const selected = pool.slice(0, count);
 
   keywordsContainer.innerHTML = '';
-  for (const card of selected) {
+  selected.forEach((card, index) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'keyword-chip';
+    btn.style.animationDelay = `${index * 40}ms`;
     btn.textContent = card.front;
     btn.addEventListener('click', () => openModal(card.back));
     keywordsContainer.appendChild(btn);
-  }
+  });
 }
 
 function openModal(verso) {

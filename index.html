@@ -44,9 +44,9 @@
       </div>
     </div>
 
-    <div class="preset-box">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <label for="csv-input" id="csv-input-label" style="margin-bottom: 0;">Or paste your CSV / text list below:</label>
+    <div>
+      <div class="input-heading-row">
+        <label for="csv-input" id="csv-input-label" class="input-heading-label">Or paste your CSV / text list below:</label>
         <button type="button" id="upload-file-btn" class="secondary small">📁 Open file</button>
         <input type="file" id="csv-file-input" accept=".csv,.txt,text/csv,text/plain" hidden>
       </div>
@@ -56,7 +56,7 @@
     <div class="controls-row">
       <button type="button" id="settings-btn" class="secondary settings-gear-btn" title="Settings" aria-label="Settings">⚙️</button>
 
-      <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+      <div class="controls-row-actions">
         <button id="start-btn">Start</button>
       </div>
     </div>
@@ -67,10 +67,7 @@
     <div class="settings-window">
       <div class="settings-header">
         <h3 id="settings-title">Settings</h3>
-        <div class="modal-close-controls">
-          <kbd class="esc-hint">Esc</kbd>
-          <button type="button" id="settings-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
-        </div>
+        <button type="button" id="settings-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
       </div>
       <div class="settings-body">
         <div class="setting-item">
@@ -121,6 +118,7 @@
     <div class="top-bar">
       <button id="edit-btn" class="secondary" title="Back to home and change lists">Change list</button>
       <div class="top-bar-right">
+        <button id="projection-btn" class="secondary" type="button" aria-pressed="false">Projection mode</button>
         <button id="draw-btn" title="Draw new random keywords">🎲 Draw again</button>
       </div>
     </div>
@@ -129,15 +127,14 @@
   </div>
 
   <!-- VERSO MODAL -->
-  <div id="keyword-modal" class="modal-overlay" hidden role="dialog" aria-modal="true">
+  <div id="keyword-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="keyword-modal-title">
     <div class="modal-window">
-      <div class="modal-close-controls">
-        <kbd class="esc-hint">Esc</kbd>
-        <button id="modal-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
-      </div>
+      <button id="modal-close-btn" class="modal-close-btn" aria-label="Close" title="Close">✕</button>
+      <h2 id="keyword-modal-title" class="visually-hidden">Answer</h2>
       <div id="modal-verso-text" class="modal-verso-text"></div>
     </div>
   </div>
 
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -44,10 +44,6 @@ const savedDelimiter = localStorage.getItem('fc_delimiter');
 if (savedDelimiter && [...delimiterSelect.options].some(option => option.value === savedDelimiter)) delimiterSelect.value = savedDelimiter;
 delimiterSelect.addEventListener('change', (e) => localStorage.setItem('fc_delimiter', e.target.value));
 
-const savedDelimiter = localStorage.getItem('fc_delimiter');
-if (savedDelimiter && [...delimiterSelect.options].some(option => option.value === savedDelimiter)) delimiterSelect.value = savedDelimiter;
-delimiterSelect.addEventListener('change', (e) => localStorage.setItem('fc_delimiter', e.target.value));
-
 const savedCount = parseInt(localStorage.getItem('fc_keyword_count'), 10);
 if (savedCount >= 3 && savedCount <= 10) {
   keywordCountSelect.value = String(savedCount);

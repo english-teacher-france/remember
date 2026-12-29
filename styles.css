@@ -568,6 +568,12 @@ button.small {
   animation: modalPopIn 0.2s ease-out;
 }
 
+.modal-window > .modal-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
 .modal-close-controls {
   position: absolute;
   top: 1rem;

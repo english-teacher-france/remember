@@ -35,10 +35,19 @@ const langSelect = $('lang-select');
 const toast = $('toast');
 const themeToggleBtn = $('theme-toggle');
 const themeIcon = $('theme-icon');
+const projectionBtn = $('projection-btn');
 
 /* ======================================================
    PARAMÈTRES (nombre de mots-clés, inversion recto/verso)
    ====================================================== */
+const savedDelimiter = localStorage.getItem('fc_delimiter');
+if (savedDelimiter && [...delimiterSelect.options].some(option => option.value === savedDelimiter)) delimiterSelect.value = savedDelimiter;
+delimiterSelect.addEventListener('change', (e) => localStorage.setItem('fc_delimiter', e.target.value));
+
+const savedDelimiter = localStorage.getItem('fc_delimiter');
+if (savedDelimiter && [...delimiterSelect.options].some(option => option.value === savedDelimiter)) delimiterSelect.value = savedDelimiter;
+delimiterSelect.addEventListener('change', (e) => localStorage.setItem('fc_delimiter', e.target.value));
+
 const savedCount = parseInt(localStorage.getItem('fc_keyword_count'), 10);
 if (savedCount >= 3 && savedCount <= 10) {
   keywordCountSelect.value = String(savedCount);
@@ -53,13 +62,18 @@ swapSidesCheckbox.addEventListener('change', (e) => {
   localStorage.setItem('fc_swap_sides', e.target.checked ? 'true' : 'false');
 });
 
+let settingsReturnFocus = null;
+let keywordReturnFocus = null;
 function openSettingsModal() {
+  settingsReturnFocus = document.activeElement;
   settingsModal.hidden = false;
   settingsCloseBtn.focus();
 }
 
 function closeSettingsModal() {
+  if (settingsModal.hidden) return;
   settingsModal.hidden = true;
+  settingsReturnFocus?.focus();
 }
 
 settingsBtn.addEventListener('click', openSettingsModal);
@@ -90,6 +104,7 @@ function applyLanguage(lang) {
   settingsBtn.title = t('settingsBtnTitle');
   settingsBtn.setAttribute('aria-label', t('settingsBtnTitle'));
   $('settings-title').textContent = t('settingsTitle');
+  projectionBtn.textContent = t(document.body.classList.contains('projection-mode') ? 'projectionOn' : 'projectionOff');
   settingsCloseBtn.title = t('closeModalTitle');
   settingsCloseBtn.setAttribute('aria-label', t('closeModalTitle'));
   $('delimiter-label').textContent = t('delimiterLabel');
@@ -108,6 +123,7 @@ function applyLanguage(lang) {
   drawBtn.title = t('drawBtnTitle');
   modalCloseBtn.title = t('closeModalTitle');
   modalCloseBtn.setAttribute('aria-label', t('closeModalTitle'));
+  $('keyword-modal-title').textContent = t('answerTitle');
 
   updateTreeCollator(activeLang);
 }
@@ -137,6 +153,16 @@ themeToggleBtn.addEventListener('click', () => {
 });
 
 initTheme();
+
+function setProjectionMode(enabled) {
+  document.body.classList.toggle('projection-mode', enabled);
+  projectionBtn.classList.toggle('active', enabled);
+  projectionBtn.setAttribute('aria-pressed', String(enabled));
+  projectionBtn.textContent = t(enabled ? 'projectionOn' : 'projectionOff');
+  localStorage.setItem('fc_projection_mode', String(enabled));
+}
+projectionBtn.addEventListener('click', () => setProjectionMode(!document.body.classList.contains('projection-mode')));
+setProjectionMode(localStorage.getItem('fc_projection_mode') === 'true');
 
 /* ======================================================
    TOAST
@@ -171,11 +197,9 @@ csvInput.addEventListener('dragover', (e) => {
   e.preventDefault();
   csvInput.classList.add('drag-over');
 });
-
-csvInput.addEventListener('dragleave', () => {
-  csvInput.classList.remove('drag-over');
+csvInput.addEventListener('dragleave', (e) => {
+  if (!csvInput.contains(e.relatedTarget)) csvInput.classList.remove('drag-over');
 });
-
 csvInput.addEventListener('drop', (e) => {
   csvInput.classList.remove('drag-over');
   const file = e.dataTransfer?.files?.[0];
@@ -204,12 +228,27 @@ initTree(
 /* ======================================================
    MOTS-CLÉS & MODALE
    ====================================================== */
+let clearConfirmPending = false;
+let clearConfirmTimer;
 clearInputBtn.addEventListener('click', () => {
-  if (confirm(t('confirmClear'))) {
-    csvInput.value = '';
-    clearCheckedFiles();
-    cards = [];
+  if (!clearConfirmPending) {
+    clearConfirmPending = true;
+    clearInputBtn.textContent = t('confirmClearAction');
+    showToast(t('confirmClear'));
+    clearTimeout(clearConfirmTimer);
+    clearConfirmTimer = setTimeout(() => {
+      clearConfirmPending = false;
+      clearInputBtn.textContent = t('clearAll');
+    }, 4000);
+    return;
   }
+  clearTimeout(clearConfirmTimer);
+  clearConfirmPending = false;
+  clearInputBtn.textContent = t('clearAll');
+  csvInput.value = '';
+  clearCheckedFiles();
+  cards = [];
+  showToast(t('clearedToast'));
 });
 
 function shuffleArray(array) {
@@ -228,18 +267,18 @@ function drawRandomKeywords() {
   const selected = pool.slice(0, count);
 
   keywordsContainer.innerHTML = '';
-  selected.forEach((card, index) => {
+  for (const card of selected) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'keyword-chip';
-    btn.style.animationDelay = `${index * 40}ms`;
     btn.textContent = card.front;
     btn.addEventListener('click', () => openModal(card.back));
     keywordsContainer.appendChild(btn);
-  });
+  }
 }
 
 function openModal(verso) {
+  keywordReturnFocus = document.activeElement;
   modalVersoText.textContent = verso;
   modalVersoText.scrollTop = 0;
   keywordModal.hidden = false;
@@ -247,12 +286,30 @@ function openModal(verso) {
 }
 
 function closeModal() {
+  if (keywordModal.hidden) return;
   keywordModal.hidden = true;
+  keywordReturnFocus?.focus();
+}
+
+keywordModal.addEventListener('click', (e) => {
+  if (e.target === keywordModal) closeModal();
+});
+
+function trapModalFocus(modal, e) {
+  if (e.key !== 'Tab') return;
+  const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')].filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+  if (!focusable.length) { e.preventDefault(); return; }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
 }
 
 modalCloseBtn.addEventListener('click', closeModal);
 
 window.addEventListener('keydown', (e) => {
+  if (!keywordModal.hidden) trapModalFocus(keywordModal, e);
+  else if (!settingsModal.hidden) trapModalFocus(settingsModal, e);
   if (e.key === 'Escape') {
     if (!keywordModal.hidden) closeModal();
     if (!settingsModal.hidden) closeSettingsModal();
@@ -261,7 +318,7 @@ window.addEventListener('keydown', (e) => {
 
 function startFromText() {
   const text = csvInput.value.trim();
-  if (!text) return alert(t('alertNoData'));
+  if (!text) { showToast(t('alertNoData')); return; }
 
   const delim = detectDelimiter(text, delimiterSelect.value);
   const rows = parseCSV(text, delim);
@@ -278,7 +335,8 @@ function startFromText() {
   }
 
   if (cards.length === 0) {
-    return alert(t('alertNoValidCards'));
+    showToast(t('alertNoValidCards'));
+    return;
   }
 
   drawRandomKeywords();

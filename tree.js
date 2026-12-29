@@ -115,12 +115,12 @@ async function loadGitHubDecks() {
     return;
   }
 
-  const cacheKey = `fc_tree_${detected.user}_${detected.repo}_${MANUAL_GITHUB_BRANCH || 'default'}`;
+  const cacheKey = `fc_tree_v2_${detected.user}_${detected.repo}_${MANUAL_GITHUB_BRANCH || 'default'}`;
   const cached = getCachedTree(cacheKey);
   if (cached) {
     ghInfo = cached.ghInfo;
     if (cached.csvPaths.length === 0) {
-      setTreeMessage(t('noCsvFound'));
+      setTreeMessage(t('noDeckFilesFound'));
       return;
     }
     treeRoot = buildTree(cached.csvPaths);
@@ -150,13 +150,13 @@ async function loadGitHubDecks() {
 
     const prefix = DECKS_ROOT + '/';
     const csvPaths = data.tree
-      .filter(n => n.type === 'blob' && n.path.startsWith(prefix) && n.path.toLowerCase().endsWith('.csv'))
+      .filter(n => n.type === 'blob' && n.path.startsWith(prefix) && /\.(csv|txt)$/i.test(n.path))
       .map(n => n.path);
 
     setCachedTree(cacheKey, { ghInfo, csvPaths });
 
     if (csvPaths.length === 0) {
-      setTreeMessage(t('noCsvFound'));
+      setTreeMessage(t('noDeckFilesFound'));
       return;
     }
 
@@ -374,7 +374,9 @@ export function initTree(elements, { csvInput, showToast }) {
 
     const paths = [...checkedFiles].sort(collator.compare);
     ui.loadSelectedBtn.disabled = true;
-    csvInput.value = t('loading');
+    ui.loadSelectedBtn.dataset.originalText = ui.loadSelectedBtn.textContent;
+    ui.loadSelectedBtn.textContent = t('loading');
+    ui.loadSelectedBtn.classList.add('is-loading');
 
     try {
       const texts = await Promise.all(paths.map(async (p) => {
@@ -389,9 +391,11 @@ export function initTree(elements, { csvInput, showToast }) {
       csvInput.value = texts.filter(Boolean).join('\n');
       showToast(t('decksLoadedToast', paths.length));
     } catch (e) {
-      alert(t('downloadError', e.message));
-      csvInput.value = '';
+      showToast(t('downloadError', e.message));
     } finally {
+      ui.loadSelectedBtn.textContent = ui.loadSelectedBtn.dataset.originalText || t('loadSelected');
+      delete ui.loadSelectedBtn.dataset.originalText;
+      ui.loadSelectedBtn.classList.remove('is-loading');
       ui.loadSelectedBtn.disabled = checkedFiles.size === 0;
     }
   });

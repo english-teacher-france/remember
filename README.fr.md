@@ -7,6 +7,8 @@ Une application web légère, côté client, pour réviser des fiches de révisi
 - **Chargement des paquets depuis GitHub :** Parcourez, filtrez et sélectionnez un ou plusieurs fichiers ou dossiers `.csv` / `.txt` directement depuis le répertoire `decks/`.
 - **Import local & saisie manuelle :** Ouvrez un fichier `.csv` ou `.txt`, glissez-déposez-le dans la zone de texte ou collez votre propre liste.
 - **Tirage aléatoire de mots-clés :** Affiche un nombre configurable de mots-clés aléatoires (de 3 à 10) sous forme de boutons cliquables. Cliquez sur un mot-clé pour afficher sa réponse (verso) dans une fenêtre modale.
+- **Mode projection :** Un bouton dédié dans la vue de révision permet d'activer un affichage adapté à la projection (état enregistré dans `localStorage`).
+- **Confirmation en deux clics pour « Tout effacer » :** Le bouton **Tout effacer** demande une seconde confirmation (sous 4 secondes) avant de vider la zone de texte et les paquets cochés.
 - **Paramètres personnalisables :**
   - **Délimiteur :** Détection automatique, point-virgule (`;`), barre oblique (`/`), virgule (`,`) ou tabulation (`\t`).
   - **Langue :** Anglais (`en`) et Français (`fr`).
@@ -20,7 +22,7 @@ Une application web légère, côté client, pour réviser des fiches de révisi
 2. Sélectionnez un ou plusieurs paquets dans l'arborescence et cliquez sur **Charger la sélection dans la zone de texte**, ou collez / importez votre propre fichier CSV/texte.
 3. Ajustez les paramètres via l'icône **⚙️** si nécessaire.
 4. Cliquez sur **Commencer** pour tirer des mots-clés aléatoires.
-5. Cliquez sur n'importe quel mot-clé pour révéler sa réponse, ou sur **🎲 Tirer à nouveau** pour obtenir un nouveau tirage.
+5. Cliquez sur n'importe quel mot-clé pour révéler sa réponse, sur **Mode projection** pour adapter l'affichage, ou sur **🎲 Tirer à nouveau** pour obtenir un nouveau tirage.
 
 ## Structure du projet
 
